@@ -1,0 +1,135 @@
+{
+    "version": "1.1.0",
+    "last_updated": "2026-04-30",
+    "tax_rates": {
+        "vat": {
+            "description": "增值税税率",
+            "rates": {
+                "general": 0.13,
+                "simplified": 0.03,
+                "small_scale": 0.03
+            }
+        },
+        "income_tax": {
+            "description": "企业所得税税率",
+            "rates": {
+                "standard": 0.25,
+                "high_tech": 0.15,
+                "small_micro": {
+                    "tier1": {
+                        "threshold": 1000000,
+                        "rate": 0.05,
+                        "note": "2023年第12号公告：小微企业统一按25%计入应纳税所得额，按20%税率缴纳，实际税负5%"
+                    },
+                    "tier2": {
+                        "threshold": 3000000,
+                        "rate": 0.05,
+                        "note": "2023年第12号公告：延续执行至2027年12月31日"
+                    }
+                }
+            }
+        },
+        "surcharges": {
+            "description": "附加税费率",
+            "rates": {
+                "urban_construction": {
+                    "city": 0.07,
+                    "county": 0.05,
+                    "town": 0.01
+                },
+                "education_surcharge": 0.03,
+                "local_education_surcharge": 0.02
+            }
+        },
+        "stamp_duty": {
+            "description": "印花税税率",
+            "rates": {
+                "purchase_sale": 0.0003,
+                "processing": 0.0005,
+                "construction": 0.0003,
+                "lease": 0.001,
+                "freight": 0.0005,
+                "technology": 0.0003,
+                "loan": 0.00005,
+                "property": 0.00025
+            }
+        }
+    },
+    "deduction_limits": {
+        "description": "扣除限额比例",
+        "limits": {
+            "entertainment_expense": {
+                "rate1": 0.6,
+                "rate2": 0.005,
+                "description": "业务招待费：实际发生额的60%与销售收入的5‰孰低"
+            },
+            "advertising_expense": {
+                "rate": 0.15,
+                "description": "广告费：销售收入的15%",
+                "carry_forward": true
+            },
+            "welfare_expense": {
+                "rate": 0.14,
+                "description": "职工福利费：工资薪金的14%"
+            },
+            "union_expense": {
+                "rate": 0.02,
+                "description": "工会经费：工资薪金的2%"
+            },
+            "education_expense": {
+                "rate": 0.08,
+                "description": "职工教育经费：工资薪金的8%",
+                "carry_forward": true
+            },
+            "donation_expense": {
+                "rate": 0.12,
+                "description": "公益性捐赠：利润总额的12%",
+                "carry_forward": true
+            },
+            "rd_deduction": {
+                "rate": 1.0,
+                "description": "研发费用加计扣除：100%加计扣除"
+            }
+        }
+    },
+    "small_micro_enterprise": {
+        "description": "小微企业优惠政策",
+        "annual_income_threshold": 3000000,
+        "asset_threshold": 50000000,
+        "employee_threshold": 300,
+        "income_tax_relief": {
+            "tier1_limit": 1000000,
+            "tier1_reduction": 0.75,
+            "tier2_limit": 3000000,
+            "tier2_reduction": 0.5
+        }
+    },
+    "validation_rules": {
+        "numeric_fields": [
+            "营业收入",
+            "营业成本",
+            "工资总额",
+            "业务招待费",
+            "广告费",
+            "福利费",
+            "工会经费",
+            "职工教育经费",
+            "捐赠支出",
+            "研发费用"
+        ],
+        "required_fields": [
+            "营业收入",
+            "利润总额"
+        ],
+        "field_ranges": {
+            "税率": {
+                "min": 0,
+                "max": 1
+            },
+            "扣除比例": {
+                "min": 0,
+                "max": 1
+            }
+        }
+    }
+}

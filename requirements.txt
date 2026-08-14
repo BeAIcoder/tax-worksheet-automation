@@ -25,3 +25,7 @@ safety>=2.3.0
 # ── BIP数据导出RPA（bip_exporter.py）──
 playwright>=1.60.0
 # 安装后还需运行: python -m playwright install chromium
+
+# ── 年度税种模块（annual/tax_core，汇算清缴能力，阶段A移植）──
+python-dateutil>=2.8.0  # fixed_asset_rd.py 的 relativedelta
+pytest>=7.0.0           # annual/tests 年度模块测试
