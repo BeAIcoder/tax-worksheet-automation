@@ -19,10 +19,10 @@ class TestTaxAdjustment:
     
     @pytest.fixture
     def config_manager(self):
-        """配置管理器 fixture"""
+        """配置管理器 fixture（阶段B：统一配置源 config.json）"""
         config_path = os.path.join(
-            os.path.dirname(__file__), 
-            '..', 'tax_core', 'config', 'defaults.json'
+            os.path.dirname(__file__),
+            '..', '..', 'config.json'
         )
         return ConfigManager(config_path)
     

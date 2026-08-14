@@ -127,6 +127,50 @@ class ConfigManager:
         """获取验证配置"""
         return self.get('validation', {})
 
+    # ==================== 年度税种配置（annual 段，阶段B统一配置源） ====================
+    # 由 annual/tax_core 的 ConfigManager 迁移而来；配置数据在 config.json 的 annual 段。
+
+    def get_vat_rate(self, rate_type: str = 'general') -> float:
+        """获取增值税税率 (annual.vat)"""
+        rates = self.get('annual.tax_rates.vat.rates', {})
+        return float(rates.get(rate_type, 0.13))
+
+    def get_income_tax_rate(self, tax_type: str = 'standard') -> float:
+        """获取企业所得税税率 (annual.income_tax)"""
+        rates = self.get('annual.tax_rates.income_tax.rates', {})
+        if tax_type in ('standard', 'high_tech'):
+            return float(rates.get(tax_type, 0.25))
+        return 0.25
+
+    def get_small_micro_tax_rates(self) -> Dict[str, Any]:
+        """获取小微企业分档税率"""
+        return self.get('annual.tax_rates.income_tax.rates.small_micro', {})
+
+    def get_surcharge_rate(self, surcharge_type: str, location_type: str = 'city') -> float:
+        """获取附加税费率 (annual.surcharges)"""
+        rates = self.get('annual.tax_rates.surcharges.rates', {})
+        if surcharge_type == 'urban_construction':
+            return float(rates.get('urban_construction', {}).get(location_type, 0.07))
+        return float(rates.get(surcharge_type, 0.0))
+
+    def get_stamp_duty_rate(self, contract_type: str) -> float:
+        """获取印花税税率 (annual.stamp_duty)"""
+        rates = self.get('annual.tax_rates.stamp_duty.rates', {})
+        return float(rates.get(contract_type, 0.0))
+
+    def get_deduction_limit(self, expense_type: str) -> Dict[str, Any]:
+        """获取扣除限额配置 (annual.deduction_limits.limits)"""
+        limits = self.get('annual.deduction_limits.limits', {})
+        return limits.get(expense_type, {})
+
+    def get_small_micro_policy(self) -> Dict[str, Any]:
+        """获取小微企业优惠政策 (annual.small_micro_enterprise)"""
+        return self.get('annual.small_micro_enterprise', {})
+
+    def get_validation_rules(self) -> Dict[str, Any]:
+        """获取年度验证规则 (annual.validation_rules)"""
+        return self.get('annual.validation_rules', {})
+
 
 # 全局配置管理器实例
 _config_manager: Optional[ConfigManager] = None
