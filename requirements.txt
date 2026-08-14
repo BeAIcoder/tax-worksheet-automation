@@ -1,0 +1,27 @@
+# ═══════════════════════════════════════════════
+# 税务申报自动化工具 - 依赖清单（v2.0 更新）
+# ═══════════════════════════════════════════════
+
+# ── 核心依赖（月度税金底稿，01/自动化工具/）──
+pandas>=2.3.3
+openpyxl>=3.1.5
+numpy>=2.4.0
+
+# ── BIP财务报表读取（07/26Q2财报/ + data_extractor利润表读取）──
+# BIP导出的xlsx含非标准样式XML，openpyxl无法读取，需用calamine引擎
+python-calamine>=0.7.0
+
+# ── 季度财报图表生成（07/26Q2财报/generate_financial_report.py）──
+matplotlib>=3.10.9
+
+# ── COM自动化（07/26Q2财报/fill_report.py 的xls→xlsx转换）──
+# 仅Windows需要，Linux/Mac可跳过
+pywin32>=311;platform_system=="Windows"
+
+# ── 安全扫描工具（可选）──
+bandit>=1.7.0
+safety>=2.3.0
+
+# ── BIP数据导出RPA（bip_exporter.py）──
+playwright>=1.60.0
+# 安装后还需运行: python -m playwright install chromium

@@ -1,0 +1,29 @@
+{
+  "tax_rates": {
+    "city_maintenance": 0.07,
+    "education": 0.03,
+    "local_education": 0.02,
+    "corporate_income_tax": 0.25
+  },
+  "file_paths": {
+    "base_path": "",
+    "note": "文件路径已改为由 file_finder.py 自动发现，无需在此硬编码"
+  },
+  "validation": {
+    "tolerance": 0.01,
+    "note": "勾稽容差(元)与校验阈值(R31新增，对应《校验规则说明.md》，tax_validator.py读取)",
+    "thresholds": {
+      "sales_revenue_ratio_min": 0.05,
+      "sales_revenue_ratio_max": 0.15,
+      "input_sales_ratio_max": 1.5,
+      "vat_burden_min": 0.01,
+      "vat_burden_max": 0.05,
+      "composite_burden_min": 0.012,
+      "composite_burden_max": 0.06,
+      "history_variance": 0.30
+    }
+  },
+  "data_extraction": {
+    "note": "业务数据已改为由 data_extractor.py 从余额表动态提取，无需在此硬编码 sample_data"
+  }
+}

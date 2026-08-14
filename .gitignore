@@ -1,0 +1,40 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+
+# IDE
+.arts/
+.codeartsdoer/
+.qoder/
+.vscode/
+
+# 百度网盘
+*.baiduyun.uploading.cfg
+
+# 生成的输出（可重建，不入库）
+生成的底稿/
+logs/
+
+# 临时文件
+_temp_*.xlsx
+*.tmp
+
+# 测试/检查报告（运行产物）
+测试报告*.txt
+系统检查报告.txt
+.pytest_cache/
+
+# RPA 凭据/探测截图（含敏感信息，不入 git）
+config_rpa.json
+bip_*.png
+_*.py
+_*.png
+
+# PyInstaller 构建产物
+build/
+dist/
+*.spec
+icon.ico
