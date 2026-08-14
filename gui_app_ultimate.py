@@ -283,6 +283,7 @@ class UltimateTaxWorksheetGUI:
         
         self.create_data_source_tab(self.notebook)
         self.create_tax_worksheet_tab(self.notebook)
+        self.create_annual_settlement_tab(self.notebook)
         
         self.notebook.bind('<<NotebookTabChanged>>', self.on_tab_changed)
         
@@ -294,7 +295,7 @@ class UltimateTaxWorksheetGUI:
         tab_index = self.notebook.index(self.notebook.select())
         self.current_tab = tab_index
         
-        tab_names = ['数据源选择', '税金底稿选择']
+        tab_names = ['数据源选择', '税金底稿选择', '汇算清缴']
         if tab_index < len(tab_names):
             self.log(f"📑 切换到: {tab_names[tab_index]}")
             self.update_status(f"当前: {tab_names[tab_index]}")
@@ -494,7 +495,193 @@ class UltimateTaxWorksheetGUI:
         info_label.grid(row=0, column=0, sticky=tk.W)
         
         worksheet_frame.columnconfigure(0, weight=1)
-    
+
+    # ==================== 年度汇算清缴页签（阶段C） ====================
+    def create_annual_settlement_tab(self, notebook):
+        """创建年度汇算清缴标签页 - 聚合残保金/纳税调整/亏损结转/企业所得税"""
+        annual_frame = ttk.Frame(notebook, style='Ultimate.TFrame', padding="25")
+        notebook.add(annual_frame, text="  📋 汇算清缴  ")
+
+        ttk.Label(
+            annual_frame,
+            text="年度汇算清缴（残保金 · 纳税调整 · 亏损弥补 · 企业所得税）",
+            style='Ultimate.Section.TLabel'
+        ).grid(row=0, column=0, columnspan=4, sticky=tk.W, pady=(0, 20))
+
+        ttk.Separator(annual_frame, orient='horizontal', style='Ultimate.Horizontal.TSeparator').grid(
+            row=1, column=0, columnspan=4, sticky=(tk.W, tk.E), pady=(0, 25)
+        )
+
+        # —— 企业信息 ——
+        ent_frame = ttk.LabelFrame(annual_frame, text="  🏢 企业信息  ",
+                                   style='Ultimate.TLabelframe', padding="15")
+        ent_frame.grid(row=2, column=0, columnspan=4, sticky=(tk.W, tk.E), pady=(0, 15))
+
+        self.annual_ent_name = tk.StringVar(value="示例商业管理有限公司（汇总）")
+        self.annual_tax_year = tk.StringVar(value="2026")
+        self.annual_is_high_tech = tk.BooleanVar(value=False)
+
+        ttk.Label(ent_frame, text="企业名称", style='Ultimate.TLabel').grid(row=0, column=0, sticky=tk.W)
+        ttk.Entry(ent_frame, textvariable=self.annual_ent_name, style='Ultimate.TEntry', width=40
+                  ).grid(row=0, column=1, sticky=(tk.W, tk.E), padx=(8, 20))
+        ttk.Label(ent_frame, text="汇算年度", style='Ultimate.TLabel').grid(row=0, column=2, sticky=tk.W)
+        ttk.Entry(ent_frame, textvariable=self.annual_tax_year, style='Ultimate.TEntry', width=10
+                  ).grid(row=0, column=3, sticky=tk.W, padx=(8, 0))
+        ttk.Checkbutton(ent_frame, text="高新技术企业", variable=self.annual_is_high_tech,
+                        style='Ultimate.TCheckbutton').grid(row=1, column=0, columnspan=2, sticky=tk.W, pady=(8, 0))
+        ent_frame.columnconfigure(1, weight=1)
+
+        # —— 残保金 ——
+        dpf_frame = ttk.LabelFrame(annual_frame, text="  ♿ 残疾人就业保障金  ",
+                                   style='Ultimate.TLabelframe', padding="15")
+        dpf_frame.grid(row=3, column=0, columnspan=4, sticky=(tk.W, tk.E), pady=(0, 15))
+
+        self.annual_dpf_emp = tk.StringVar(value="120")
+        self.annual_dpf_disabled = tk.StringVar(value="0")
+        self.annual_dpf_wage = tk.StringVar(value="80000")
+
+        ttk.Label(dpf_frame, text="上年职工人数", style='Ultimate.TLabel').grid(row=0, column=0, sticky=tk.W)
+        ttk.Entry(dpf_frame, textvariable=self.annual_dpf_emp, style='Ultimate.TEntry', width=12
+                  ).grid(row=0, column=1, sticky=tk.W, padx=(8, 20))
+        ttk.Label(dpf_frame, text="实际残疾人数", style='Ultimate.TLabel').grid(row=0, column=2, sticky=tk.W)
+        ttk.Entry(dpf_frame, textvariable=self.annual_dpf_disabled, style='Ultimate.TEntry', width=12
+                  ).grid(row=0, column=3, sticky=tk.W, padx=(8, 20))
+        ttk.Label(dpf_frame, text="上年职工年均工资", style='Ultimate.TLabel').grid(row=0, column=4, sticky=tk.W)
+        ttk.Entry(dpf_frame, textvariable=self.annual_dpf_wage, style='Ultimate.TEntry', width=14
+                  ).grid(row=0, column=5, sticky=tk.W, padx=(8, 0))
+        dpf_frame.columnconfigure(1, weight=1)
+
+        # —— 年度财务数据 ——
+        fin_frame = ttk.LabelFrame(annual_frame, text="  📊 年度财务数据（元）  ",
+                                   style='Ultimate.TLabelframe', padding="15")
+        fin_frame.grid(row=4, column=0, columnspan=4, sticky=(tk.W, tk.E), pady=(0, 15))
+
+        fields = [
+            ("营业收入", "annual_revenue", "100000000"),
+            ("利润总额", "annual_profit", "5000000"),
+            ("工资薪金总额", "annual_wages", "8000000"),
+            ("业务招待费", "annual_entertainment", "300000"),
+            ("广告费", "annual_advertising", "1000000"),
+            ("职工福利费", "annual_welfare", "1000000"),
+            ("工会经费", "annual_union", "150000"),
+            ("职工教育经费", "annual_education", "500000"),
+            ("公益性捐赠", "annual_donation", "200000"),
+            ("研发费用", "annual_rd", "2000000"),
+        ]
+        self._annual_entries = {}
+        for idx, (label, key, default) in enumerate(fields):
+            r, c = divmod(idx, 2)
+            row = r * 2 + (0 if c == 0 else 1)
+            col = 0 if c == 0 else 3
+            ttk.Label(fin_frame, text=label, style='Ultimate.TLabel').grid(
+                row=row, column=col, sticky=tk.W, padx=(0, 8), pady=(4, 0))
+            var = tk.StringVar(value=default)
+            self._annual_entries[key] = var
+            ttk.Entry(fin_frame, textvariable=var, style='Ultimate.TEntry', width=18
+                      ).grid(row=row, column=col + 1, sticky=tk.W, padx=(0, 30), pady=(4, 0))
+        fin_frame.columnconfigure(1, weight=1)
+        fin_frame.columnconfigure(4, weight=1)
+
+        # —— 操作区 ——
+        btn_frame = ttk.Frame(annual_frame, style='Ultimate.TFrame')
+        btn_frame.grid(row=5, column=0, columnspan=4, sticky=tk.W, pady=(5, 0))
+
+        ttk.Button(
+            btn_frame,
+            text="🧮 生成年度汇算清缴底稿",
+            command=self.run_annual_report,
+            style='Ultimate.Success.TButton'
+        ).pack(side=tk.LEFT)
+
+        ttk.Label(
+            btn_frame,
+            text="结果将输出到下方日志区，并生成 Excel 底稿到『生成的底稿/年度汇算清缴/』",
+            style='Ultimate.Info.TLabel'
+        ).pack(side=tk.LEFT, padx=(15, 0))
+
+        annual_frame.columnconfigure(0, weight=1)
+        annual_frame.columnconfigure(3, weight=1)
+
+    def run_annual_report(self):
+        """执行年度汇算清缴 — 后台线程避免GUI卡死（阶段C）"""
+        self.log("=" * 65)
+        self.log("📋 开始年度汇算清缴计算...")
+        self.log("=" * 65)
+        self.update_status("🧮 正在计算年度汇算清缴...")
+        self._set_buttons_enabled(False)
+
+        def _task():
+            try:
+                # 延迟导入引擎，避免月度流程依赖年度包
+                from annual_report import (
+                    AnnualFinancialData, AnnualEnterpriseInfo,
+                    AnnualSettlementEngine, export_excel,
+                )
+
+                def _f(var: tk.StringVar) -> float:
+                    try:
+                        return float(var.get().strip() or 0)
+                    except ValueError:
+                        return 0.0
+
+                fd = AnnualFinancialData(
+                    enterprise_name=self.annual_ent_name.get().strip(),
+                    tax_year=int(self.annual_tax_year.get().strip() or 0),
+                    previous_year_employees=int(_f(self.annual_dpf_emp)),
+                    actual_disabled_employees=int(_f(self.annual_dpf_disabled)),
+                    previous_year_average_wage=_f(self.annual_dpf_wage),
+                    sales_revenue=_f(self._annual_entries["annual_revenue"]),
+                    total_profit=_f(self._annual_entries["annual_profit"]),
+                    total_wages=_f(self._annual_entries["annual_wages"]),
+                    entertainment_expense=_f(self._annual_entries["annual_entertainment"]),
+                    advertising_expense=_f(self._annual_entries["annual_advertising"]),
+                    welfare_expense=_f(self._annual_entries["annual_welfare"]),
+                    union_expense=_f(self._annual_entries["annual_union"]),
+                    education_expense=_f(self._annual_entries["annual_education"]),
+                    donation_expense=_f(self._annual_entries["annual_donation"]),
+                    rd_expense=_f(self._annual_entries["annual_rd"]),
+                    total_income=_f(self._annual_entries["annual_revenue"]),
+                    accounting_profit=_f(self._annual_entries["annual_profit"]),
+                )
+                einfo = AnnualEnterpriseInfo(
+                    annual_income=_f(self._annual_entries["annual_profit"]),
+                    is_high_tech=self.annual_is_high_tech.get(),
+                )
+
+                engine = AnnualSettlementEngine()
+                result = engine.run(fd, einfo)
+                report = engine.generate_text_report(result)
+
+                # 输出日志（逐行）
+                for line in report.splitlines():
+                    self.log(line)
+
+                # 导出 Excel
+                from app_paths import get_output_dir
+                out_dir = get_output_dir() / "年度汇算清缴"
+                out_path = out_dir / f"年度汇算清缴底稿_{result.get('tax_year', 0)}年.xlsx"
+                saved = export_excel(result, out_path)
+                self.log(f"💾 Excel 底稿已保存: {saved}")
+                self._on_annual_done(True, saved)
+            except Exception as e:
+                self._on_annual_error(e)
+
+        threading.Thread(target=_task, daemon=True).start()
+
+    def _on_annual_done(self, success: bool, path: str = ""):
+        """年度汇算完成回调"""
+        self._set_buttons_enabled(True)
+        self.update_status("✅ 年度汇算清缴完成")
+        self.log("✅ 年度汇算清缴计算完成！")
+        if path:
+            self.log(f"📁 底稿位置: {path}")
+
+    def _on_annual_error(self, e: Exception):
+        """年度汇算失败回调"""
+        self._set_buttons_enabled(True)
+        self.update_status("❌ 年度汇算清缴失败")
+        self.log(f"❌ 年度汇算清缴失败: {e}")
+
     def create_action_area(self, parent):
         """创建操作按钮区域 - 优化布局"""
         action_frame = ttk.Frame(parent, style='Ultimate.TFrame')
