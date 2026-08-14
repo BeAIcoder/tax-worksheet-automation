@@ -144,6 +144,29 @@ def test_export_excel(tmp_path, engine, fd, einfo):
     assert "亏损弥补台账" in wb.sheetnames
 
 
+def test_direct_indirect_mismatch_uses_indirect(engine, fd, einfo):
+    """两法不一致时按年度汇算口径采用间接法（利润总额±调整），而非失真的直接法。"""
+    # 制造"直接法=收入-限额扣除"失真的典型场景：大额收入+大额成本，
+    # 直接法(收入-扣除)远大于间接法(利润总额±调整)
+    fd.sales_revenue = 100_000_000
+    fd.total_income = 100_000_000
+    fd.total_deductions = 95_000_000
+    fd.accounting_profit = 1_000_000
+    fd.total_profit = 1_000_000
+    result = engine.run(fd, einfo)
+    eit = result["enterprise_income_tax"]
+    validation = eit["validation_result"]
+    # 修正后应标记为一致（已统一到间接法口径）
+    assert validation["consistent"] is True
+    final = eit["final_result"]
+    indirect = eit["indirect_method"]
+    # 最终应纳税所得额 = 间接法（利润总额±调整）
+    assert Decimal(str(final["taxable_income"])) == Decimal(str(indirect["taxable_income"]))
+    # 不应采用失真的直接法大额结果
+    assert Decimal(str(final["taxable_income"])) < Decimal(str(eit["direct_method"]["taxable_income"]))
+    assert "间接法" in validation["message"]
+
+
 def test_summary_non_negative(engine, fd, einfo):
     result = engine.run(fd, einfo)
     for k, v in result["summary"].items():

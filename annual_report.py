@@ -176,7 +176,27 @@ class AnnualSettlementEngine:
             "total_assets": einfo.total_assets,
             "employees": einfo.employees,
         }
-        return self.eit.calculate_income_tax(financial_data, enterprise_info)
+        result = self.eit.calculate_income_tax(financial_data, enterprise_info)
+
+        # 口径修正：直接法（收入-限额扣除）易失真（忽略营业成本等全额扣除），
+        # 年度汇算以"间接法=利润总额±纳税调整"为权威口径。两法不一致时以间接法为准，
+        # 用企税模块的税额计算方法按间接法所得额重算。
+        validation = result.get("validation_result", {})
+        if not validation.get("consistent", True):
+            indirect = result.get("indirect_method", {})
+            taxable = Decimal(str(indirect.get("taxable_income", 0)))
+            taxpayer = result.get("taxpayer_info", {})
+            amount_result = self.eit._calculate_tax_amount(taxable, taxpayer)
+            result["final_result"] = {
+                "taxable_income": taxable,
+                **amount_result,
+            }
+            validation["message"] = (
+                "两种方法不一致，已按年度汇算口径采用间接法（利润总额±纳税调整）"
+            )
+            validation["final_taxable_income"] = taxable
+            validation["consistent"] = True
+        return result
 
     # ---------- 主入口 ----------
     def run(self, fd: AnnualFinancialData, einfo: AnnualEnterpriseInfo) -> Dict[str, Any]:
