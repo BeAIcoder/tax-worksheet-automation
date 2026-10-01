@@ -28,14 +28,17 @@ _temp_*.xlsx
 .pytest_cache/
 
 # RPA 凭据/探测截图（含敏感信息，不入 git）
+# 注：_*.py 针对 _verify_*.py 式临时探测脚本；__init__.py 是包源码，例外放行 (R-3)
 config_rpa.json
 bip_*.png
 _*.py
+!__init__.py
 _*.png
 
-# PyInstaller 构建产物
+# PyInstaller 构建产物（.spec 为手工维护的打包源码而非产物，例外放行入库 (R-3)）
 build/
 dist/
 *.spec
+!*.spec
 icon.ico
 .mimosa/
