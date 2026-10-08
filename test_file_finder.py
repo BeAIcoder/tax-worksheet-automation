@@ -5,21 +5,23 @@ file_finder 模块测试
 测试4类文件发现函数对01-08月目录的正确性
 """
 
+import os
 import unittest
 from pathlib import Path
 
-# 测试数据根目录
-BASE_DIR = Path(__file__).parent.parent.parent  # 2026年/
+# 测试数据根目录（优先 TAX_TEST_DATA_ROOT，其次 TAX_DATA_ROOT，最后默认推导）
+_env_root = (os.environ.get('TAX_TEST_DATA_ROOT', '') or os.environ.get('TAX_DATA_ROOT', '')).strip()
+BASE_DIR = Path(_env_root) if _env_root else Path(__file__).parent.parent.parent  # 2026年/
 TOOLS_DIR = Path(__file__).parent
 
-# 跳过条件：如果2026年目录不存在则跳过
-SKIP_REASON = f"测试数据目录不存在: {BASE_DIR}"
+# 跳过条件：月度数据目录(01)不存在则跳过（无数据环境优雅跳过而非失败）
+SKIP_REASON = f"测试数据目录不存在: {BASE_DIR}（可用 TAX_TEST_DATA_ROOT 指定）"
 
 
 class TestFileFinder(unittest.TestCase):
 
     def setUp(self):
-        if not BASE_DIR.exists():
+        if not (BASE_DIR / '01').exists():
             self.skipTest(SKIP_REASON)
         from file_finder import discover_month_files
         self.discover = discover_month_files

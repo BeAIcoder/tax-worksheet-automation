@@ -9,6 +9,8 @@
 - get_base_dir(): 数据根目录（2026年/，EXE同级往上找 / 开发时__file__上三级）
 """
 
+import json
+import os
 import sys
 from pathlib import Path
 
@@ -42,9 +44,24 @@ def resource_path(rel: str = '') -> Path:
 def get_base_dir() -> Path:
     """
     数据根目录（2026年/，包含01-08月份数据目录）。
-    - 冻结模式：EXE所在目录（假设用户把EXE放在2026年/下，或通过GUI选择）
-    - 开发模式：__file__.parent.parent.parent（自动化工具→01→2026年）
+    优先级：
+      1. 环境变量 TAX_DATA_ROOT（显式指定，最高优先）
+      2. config.json 的 file_paths.base_path（非空时生效）
+      3. 冻结模式：EXE所在目录（假设用户把EXE放在2026年/下，或通过GUI选择）
+      4. 开发模式：__file__.parent.parent.parent（自动化工具→01→2026年）
     """
+    env_root = os.environ.get('TAX_DATA_ROOT', '').strip()
+    if env_root:
+        return Path(env_root)
+    try:
+        cfg_file = app_dir() / 'config.json'
+        if cfg_file.exists():
+            cfg = json.loads(cfg_file.read_text(encoding='utf-8'))
+            configured = str((cfg.get('file_paths') or {}).get('base_path') or '').strip()
+            if configured:
+                return Path(configured)
+    except Exception:
+        pass  # 配置读取失败时回退默认推导，不阻断
     if is_frozen():
         # EXE模式：优先用EXE同级目录作为数据根目录
         return Path(sys.executable).parent
