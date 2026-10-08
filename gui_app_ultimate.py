@@ -12,6 +12,8 @@ import logging
 import threading
 from datetime import datetime
 
+from business_names import COMPANY_FULL
+
 
 class GUILogHandler(logging.Handler):
     """将日志转发到GUI日志区域的Handler（R27新增）。
@@ -517,7 +519,7 @@ class UltimateTaxWorksheetGUI:
                                    style='Ultimate.TLabelframe', padding="15")
         ent_frame.grid(row=2, column=0, columnspan=4, sticky=(tk.W, tk.E), pady=(0, 15))
 
-        self.annual_ent_name = tk.StringVar(value="示例商业管理有限公司（汇总）")
+        self.annual_ent_name = tk.StringVar(value=f"{COMPANY_FULL}（汇总）")
         self.annual_tax_year = tk.StringVar(value="2026")
         self.annual_is_high_tech = tk.BooleanVar(value=False)
 
@@ -1106,7 +1108,7 @@ class UltimateTaxWorksheetGUI:
             config_file = config_dir / "gui_selections.json"
 
             # 存为dict而非list，便于load时直接.get()读取
-            with open(config_file, 'w', encoding='utf-8') as f:
+            with config_file.open('w', encoding='utf-8') as f:
                 json.dump(selection_data, f, ensure_ascii=False, indent=2)
 
             self.log(f"💾 选择已保存到: {config_file.name}")

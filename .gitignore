@@ -35,6 +35,9 @@ _*.py
 !__init__.py
 _*.png
 
+# 业务名称（真实值，不入库；示例值见 business_names.py）
+local_business.json
+
 # PyInstaller 构建产物（.spec 为手工维护的打包源码而非产物，例外放行入库 (R-3)；icon.ico 为 spec 引用的 GUI 图标源文件，例外放行）
 build/
 dist/

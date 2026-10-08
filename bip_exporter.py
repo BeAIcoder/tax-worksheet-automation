@@ -89,7 +89,7 @@ def load_config():
 
 def save_config(config):
     """保存RPA配置"""
-    with open(CONFIG_PATH, 'w', encoding='utf-8') as f:
+    with Path(CONFIG_PATH).open('w', encoding='utf-8') as f:
         json.dump(config, f, ensure_ascii=False, indent=2)
     logger.info(f"配置已保存: {CONFIG_PATH}")
 

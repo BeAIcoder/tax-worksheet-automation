@@ -75,7 +75,7 @@ class TestIntegration(unittest.TestCase):
         }
         
         import json
-        with open(config_path, 'w', encoding='utf-8') as f:
+        with Path(config_path).open('w', encoding='utf-8') as f:
             json.dump(test_config, f)
         
         config = ConfigManager(config_path)

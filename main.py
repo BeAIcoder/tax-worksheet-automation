@@ -40,6 +40,7 @@ except Exception:
 
 from file_finder import discover_month_files, auto_detect_month_dir
 from data_extractor import extract_all_tax_data
+from business_names import COMPANY_SHORT
 
 
 def auto_detect_period(month_dir, files=None):
@@ -59,8 +60,8 @@ def auto_detect_period(month_dir, files=None):
         m = re.search(r'(\d{4})\.(\d{1,2})月', ws_path.name)
         if m:
             return int(m.group(1)), int(m.group(2))
-        # 12月特有格式: "示例12月"
-        m = re.search(r'示例(\d{1,2})月', ws_path.name)
+        # 12月特有格式: "<公司简称>12月"
+        m = re.search(re.escape(COMPANY_SHORT) + r'(\d{1,2})月', ws_path.name)
         if m:
             # 从父目录名推断年份（如"2026年"）
             year = _infer_year_from_path(month_dir)

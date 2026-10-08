@@ -23,6 +23,7 @@ if _ROOT not in sys.path:
     sys.path.insert(0, _ROOT)
 
 from config_manager import get_config_manager
+from business_names import COMPANY_FULL
 
 # annual 包（阶段A移植）
 from annual.tax_core.calculators.disabled_persons_guarantee import DisabledPersonsGuarantee
@@ -406,7 +407,7 @@ def export_excel(result: Dict[str, Any], output_path: str | Path) -> str:
 if __name__ == "__main__":
     # 自测示例
     fd = AnnualFinancialData(
-        enterprise_name="示例商业管理有限公司（示例）",
+        enterprise_name=f"{COMPANY_FULL}（示例）",
         tax_year=2025,
         previous_year_employees=120,
         actual_disabled_employees=0,

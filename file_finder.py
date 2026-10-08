@@ -21,6 +21,8 @@ import threading
 from pathlib import Path
 from typing import Optional, Dict
 
+from business_names import COMPANY_SHORT
+
 # 导入日志模块（替代 print）
 try:
     from log_config import get_logger
@@ -303,7 +305,7 @@ def find_tax_worksheet(month_dir) -> Optional[Path]:
     """
     return _find_file(
         month_dir,
-        include_kw=['税金底稿', '示例'],
+        include_kw=['税金底稿', COMPANY_SHORT],
         exclude_kw=['已清空', '副本', '生成', '完整版本'],
         label='税金底稿',
         prefer_latest_date=True

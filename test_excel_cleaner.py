@@ -304,7 +304,7 @@ class TestExcelCleanerContentAndDryRun(unittest.TestCase):
         from excel_cleaner_v2 import clean_excel_file
 
         bad_file = os.path.join(self.temp_dir.name, 'test.txt')
-        with open(bad_file, 'w') as f:
+        with Path(bad_file).open('w') as f:
             f.write('not excel')
         with self.assertRaises(ValueError):
             clean_excel_file(bad_file, dry_run=False)

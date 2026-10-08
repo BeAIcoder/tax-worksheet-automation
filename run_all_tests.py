@@ -41,7 +41,7 @@ def generate_test_report(result):
     report_dir.mkdir(exist_ok=True)
     report_file = report_dir / f"测试报告_{datetime.now().strftime('%Y%m%d_%H%M%S')}.txt"
 
-    with open(report_file, 'w', encoding='utf-8') as f:
+    with report_file.open('w', encoding='utf-8') as f:
         f.write("=" * 60 + "\n")
         f.write("税务申报自动化工具 - 测试报告\n")
         f.write(f"生成时间: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}\n")

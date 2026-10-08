@@ -238,7 +238,7 @@ class SystemChecker:
         # R22 P1修复：写文件加异常处理，避免只读目录导致整个检查流程崩溃
         try:
             report_path.parent.mkdir(parents=True, exist_ok=True)
-            with open(report_path, 'w', encoding='utf-8') as f:
+            with report_path.open('w', encoding='utf-8') as f:
                 f.write("="*80 + "\n")
                 f.write("系统检查报告\n")
                 f.write("="*80 + "\n")

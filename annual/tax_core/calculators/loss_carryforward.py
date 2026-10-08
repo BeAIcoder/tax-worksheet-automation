@@ -542,7 +542,7 @@ class LossCarryforwardCalculator:
                 'summary': self.get_loss_summary()
             }
 
-            with open(file_path, 'w', encoding='utf-8') as f:
+            with Path(file_path).open('w', encoding='utf-8') as f:
                 json.dump(data, f, ensure_ascii=False, indent=2)
 
             self._add_audit_log(

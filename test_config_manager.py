@@ -36,7 +36,7 @@ class TestConfigManager(unittest.TestCase):
         self.temp_dir = tempfile.TemporaryDirectory()
         self.config_path = os.path.join(self.temp_dir.name, 'test_config.json')
         
-        with open(self.config_path, 'w', encoding='utf-8') as f:
+        with Path(self.config_path).open('w', encoding='utf-8') as f:
             json.dump(self.test_config, f)
     
     def tearDown(self):
@@ -125,7 +125,7 @@ class TestConfigManager(unittest.TestCase):
     def test_invalid_config_json(self):
         """测试无效的JSON配置"""
         invalid_config_path = os.path.join(self.temp_dir.name, 'invalid.json')
-        with open(invalid_config_path, 'w', encoding='utf-8') as f:
+        with Path(invalid_config_path).open('w', encoding='utf-8') as f:
             f.write('invalid json')
         
         with self.assertRaises(ValueError):
